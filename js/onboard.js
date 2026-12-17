@@ -4,7 +4,7 @@ import { modal } from './dialogs.js';
 import { icon } from './icons.js';
 import { escapeHtml } from './utils.js';
 
-export const APP_VERSION = 'v48';
+export const APP_VERSION = 'v49';
 const SEEN_KEY = 'mytube_vault_seen_version';
 
 /** Langkah mulai cepat dan statusnya (murni, mudah diuji). */
@@ -50,6 +50,9 @@ export function renderQuickstart(host, state, { installable = false } = {}) {
 
 // [ikon, judul, penjelasan, versi?] — entri bertanda versi sekarang tampil penuh; sisanya dilipat di "Pembaruan sebelumnya".
 const CHANGES = [
+  ['disc', 'Tampilan baru: Rak & Deck', 'Aplikasi kini terasa seperti perangkat hi-fi: latar bertekstur halus, tombol timbul yang turun saat ditekan, lampu kecil di bawah Acak/Ulangi, dan tanpa kaca buram. Layar Sedang diputar punya strip info (LAGU 04/24 · nama playlist · lampu merah timer tidur), progres berupa deretan lampu, dan cuplikan lirik di bawah tombol (ketuk baris untuk lompat, geser ke atas untuk lirik penuh). Mini player menampilkan piringan yang berputar dengan cincin progres. Tema terang kini bergaya perangkat audio putih.', 'v49'],
+  ['dial', 'Kenop suasana & timer tidur', 'Tombol kenop di samping Acak membuka Kenop suasana: putar dari Tenang ke Gas dan antrean disusun dari koleksimu sendiri (tag, favorit, lagu yang lama tidak diputar), tanpa server. Tag bisa diatur suasananya sendiri. Timer tidur di menu player kini berupa kenop putar per 5 menit, plus pilihan Akhir lagu ini.', 'v49'],
+  ['crate', 'Bongkar rak', 'Tombol rak di samping kenop membalik koleksimu satu per satu seperti di toko piringan, yang paling lama tidak diputar lebih dulu. Geser kanan atau tekan Antrean untuk memasukkan ke antrean, geser kiri untuk melewati.', 'v49'],
   ['contrast', 'Logo dalam 6 gaya', 'Logo kini punya gaya Malam, Siang, Merah, Giok, Ungu, dan Polos. Pilihan Otomatis memakai Malam di tema gelap dan Siang di tema terang (tidak lagi kotak gelap di tampilan terang), lalu berganti sendiri saat Imlek dan Agustusan (Merah), Lebaran dan Natal (Giok), serta Tahun Baru (Ungu). Pilih di Setelan → Umum; logo di bar atas dan ikon tab ikut berganti.', 'v48'],
   ['sparkle', 'Logo baru: simpul liontin', 'Logo baru berbentuk simpul liontin emas dengan tali dan rumbai merah, tombol putar gading di tengah, cahaya ungu dan titik-titik biru muda di latar navy. Dipakai untuk ikon aplikasi, ikon Android, ikon iPhone, favicon, dan logo di bar atas.', 'v47'],
   ['contrast', 'Warna baru: navy, slate, teal & mint', 'Tampilan memakai palet baru: latar navy (#131b2b), panel slate (#2f4a63), aksen teal (#5b91a3) dan mint (#cfeae0), di tema gelap maupun terang, termasuk ikon aplikasi. Warna lagu yang diputar kini hanya mewarnai latar; tombol dan judul yang sedang diputar tetap teal supaya selalu jelas.', 'v46'],
@@ -61,9 +64,6 @@ const CHANGES = [
   ['users', 'Antrean bareng teman & import Spotify', 'Kirim lagu ke antrean teman lewat link (⋮ → Lainnya → Kirim ke antrean teman), atau undang teman mengisi antreanmu dari menu player. Tambah → Dari Spotify menerima file CSV dari exportify.net atau daftar “Artis - Judul” dan mencarikan versi YouTube-nya.', 'v44'],
   ['pip', 'Mini player, riwayat antrean & acak rapi', 'Di PC, menu player → Mini player mengambang membuka jendela kecil yang selalu di atas. Panel antrean punya bagian “Baru saja diputar” untuk kembali ke lagu sebelumnya. Acak kini menghindari artis yang sama berturut-turut dan menaruh lagu yang baru diputar di belakang.', 'v44'],
   ['download', 'Penyimpanan lebih lega & backup otomatis', 'Data kini disimpan di IndexedDB (tidak lagi dibatasi ±5 MB), riwayat putar bisa sampai 25.000 putaran. Seminggu sekali salinan otomatis dibuat di perangkat (Setelan → Backup), dan aplikasi mengingatkan untuk mengunduh file backup. Saat offline ada tanda “Offline” dan thumbnail & lirik yang pernah dibuka tetap tampil.', 'v44'],
-  ['keyboard', 'Lebih ramah keyboard & layar sentuh', 'Tombol kecil di HP kini lebih besar dan mudah diketuk, fokus keyboard terlihat jelas, ada tautan “Lompat ke konten”, kontras tombol utama ditingkatkan, dan animasi dikurangi bila sistem meminta (reduce motion).', 'v44'],
-  ['moon', 'Layar mati & pindah aplikasi di HP', 'YouTube menghentikan musik di browser HP begitu layar mati atau aplikasi ditinggal (aturan YouTube sejak 2026, kecuali Premium di aplikasinya). Sekarang aplikasi tahu lagunya berhenti: tombol & notifikasi tidak lagi menampilkan “sedang diputar”, antrean tidak melompat-lompat karena error, dan begitu aplikasi dibuka lagi lagu dilanjutkan dari posisi terakhir (bisa dimatikan di Setelan → Umum).', 'v43'],
-  ['video', 'Tombol video YouTube bisa diklik lagi', 'Pengaturan kualitas, teks (CC), layar penuh, dan tombol lain di video YouTube kembali bisa diklik. Lapisan “ketuk video” dari v41 yang menutupinya dihapus; putar/jeda tetap lewat tombol di video atau player bawah.', 'v42'],
 ];
 
 /** Tampilkan "Apa yang baru" sekali setelah update (bukan untuk pengguna baru). */

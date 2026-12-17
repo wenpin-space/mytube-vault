@@ -559,6 +559,7 @@ export function playFromEntry(entry) {
 /** Antrean dibuat dari view ini → saat isinya berubah (lagu baru ditambah/dihapus), antrean ikut disesuaikan. */
 export function rememberQueueSource(on = true) {
   local.queueSource = on ? { view: store.ui.view, sort: currentSort(), query: local.query } : null;
+  local.queueLabel = '';
 }
 export function syncQueueWithSource() {
   const src = local.queueSource;

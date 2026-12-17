@@ -1396,3 +1396,56 @@ test('v48: gaya logo ikut tema, musim, dan pilihan pengguna', async () => {
   const fs = await import('node:fs');
   for (const [k] of LOGO_STYLES.filter(([k]) => k !== 'auto')) assert.ok(fs.existsSync(new URL(`../icons/logo-${k}.svg`, import.meta.url)), k);
 });
+
+test('v49: strip layar Deck, kenop, kenop suasana, bongkar rak', async () => {
+  const { readoutParts, clock } = await import('../js/deck.js');
+  assert.equal(clock(1500), '25:00');
+  assert.equal(clock(59.2), '01:00');
+  assert.equal(clock(3725), '1:02:05');
+  assert.deepEqual(readoutParts({ pos: 4, total: 10, source: 'Playlist Utama', sleepSec: 1499.4 }),
+    { track: 'Lagu 04/10', source: 'Playlist Utama', status: 'Tidur 25:00', rec: true });
+  assert.equal(readoutParts({ pos: 7, total: 120 }).track, 'Lagu 007/120');
+  assert.equal(readoutParts({ pos: 1, total: 3, sleepTrack: true, rate: 1.25 }).status, 'Tidur · akhir lagu · 1.25×');
+  assert.deepEqual(readoutParts({}), { track: '', source: '', status: '', rec: false });
+
+  const { knobAngle, valueFromAngle } = await import('../js/knob.js');
+  assert.equal(knobAngle(0, 0, 120), -135);
+  assert.equal(knobAngle(120, 0, 120), 135);
+  assert.equal(knobAngle(60, 0, 120), 0);
+  assert.equal(valueFromAngle(0, 0, 120, 5), 60);
+  assert.equal(valueFromAngle(-135, 0, 120, 5), 0);
+  assert.equal(valueFromAngle(170, 0, 120, 5), 120, 'celah bawah ditempel ke ujung terdekat');
+  assert.equal(valueFromAngle(-170, 0, 120, 5), 0);
+  assert.equal(valueFromAngle(31, 0, 4, 1), 2);
+  assert.equal(valueFromAngle(60, 0, 4, 1), 3);
+
+  const mood = await import('../js/mood.js');
+  assert.equal(mood.moodOfTag('Galau'), 0);
+  assert.equal(mood.moodOfTag('gym'), 4);
+  assert.equal(mood.moodOfTag('lagu jazz pagi'), 1);
+  assert.equal(mood.moodOfTag('random'), null);
+  assert.equal(mood.moodOfTag('galau', { galau: 3 }), 3, 'pengaturan sendiri menang');
+  assert.equal(mood.songMood({ tags: ['galau', 'santai'] }), 0.5);
+  assert.equal(mood.songMood({ tags: ['live'] }), null);
+  const now = Date.parse('2026-12-17T00:00:00Z');
+  const vids = [
+    { youtubeId: 'aaaaaaaaaa1', tags: ['galau'], playCount: 1 }, { youtubeId: 'aaaaaaaaaa2', tags: ['tidur'] },
+    { youtubeId: 'aaaaaaaaaa3', tags: ['sedih'] }, { youtubeId: 'aaaaaaaaaa4', tags: ['akustik'] }, { youtubeId: 'aaaaaaaaaa5', tags: ['lofi'] },
+    { youtubeId: 'aaaaaaaaab1', tags: ['gym'], favorite: true }, { youtubeId: 'aaaaaaaaab2', tags: ['hype'] }, { youtubeId: 'aaaaaaaaab3', tags: [] },
+  ];
+  const calm = mood.buildMoodQueue(vids, 0, { now });
+  assert.ok(!calm.some((x) => x.video.tags.includes('gym') || x.video.tags.includes('hype')), 'Tenang tanpa lagu gym/hype');
+  assert.equal(calm[0].reason, 'tag');
+  const gas = mood.buildMoodQueue(vids, 4, { now });
+  assert.deepEqual(gas.slice(0, 2).map((x) => x.video.youtubeId).sort(), ['aaaaaaaaab1', 'aaaaaaaaab2']);
+  assert.equal(mood.tagMoods(vids)[0].n, 1);
+
+  const { crateOrder } = await import('../js/crate.js');
+  const crate = crateOrder([
+    { youtubeId: 'aaaaaaaaaa1', lastPlayedAt: '2026-12-15T00:00:00Z', firstAddedAt: '2025-01-01T00:00:00Z' },
+    { youtubeId: 'aaaaaaaaaa2', lastPlayedAt: '2025-03-01T00:00:00Z', firstAddedAt: '2025-01-01T00:00:00Z' },
+    { youtubeId: 'aaaaaaaaaa3', lastPlayedAt: '2026-10-01T00:00:00Z', firstAddedAt: '2025-01-01T00:00:00Z' },
+    { youtubeId: 'aaaaaaaaaa4', unavailable: 'gone', firstAddedAt: '2020-01-01T00:00:00Z' },
+  ], now).map((v) => v.youtubeId);
+  assert.deepEqual(crate, ['aaaaaaaaaa2', 'aaaaaaaaaa3'], 'yang baru diputar & yang dihapus tidak ikut; paling lama diam lebih dulu');
+});

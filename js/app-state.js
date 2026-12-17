@@ -54,6 +54,9 @@ export const healthCheckDialog = later('./health.js', 'healthCheckDialog');
 export const dupesDialog = later('./dupes-ui.js', 'dupesDialog');
 export const spotifyImportDialog = later('./spotify.js', 'spotifyImportDialog');
 export const wrappedDialog = later('./wrapped.js', 'wrappedDialog');
+export const sleepKnobDialog = later('./knobs-ui.js', 'sleepKnobDialog'); // v49
+export const moodKnobDialog = later('./knobs-ui.js', 'moodKnobDialog'); // v49
+export const crateDialog = later('./crate.js', 'crateDialog'); // v49
 
 export const PAGE = 200;
 export const $ = (id) => document.getElementById(id);

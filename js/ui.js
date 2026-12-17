@@ -80,6 +80,14 @@ function cover(ids, ic) {
   return `<div class="cover${pick.length === 4 ? ' mosaic' : ''}" aria-hidden="true">${pick.map((id) => `<img src="${thumbUrl(id)}" alt="" decoding="async" draggable="false">`).join('')}</div>`;
 }
 
+/** Judul dengan kata terakhir sebagai aksen serif miring (v49), mis. "Playlist <i>Utama</i>". Murni. */
+export function serifTitle(title = '') {
+  const t = String(title).trim();
+  const m = /^(.*\S)\s+(\S+)$/.exec(t);
+  if (!m || m[2].length < 2) return escapeHtml(t);
+  return `${escapeHtml(m[1])} <span class="serif">${escapeHtml(m[2])}</span>`;
+}
+
 export function renderViewHead(store, info) {
   const pl = store.currentPlaylist();
   const tagView = store.ui.view.startsWith('tag:') ? store.allTags().find((t) => t.key === store.ui.view.slice(4)) : null;
@@ -96,13 +104,15 @@ export function renderViewHead(store, info) {
       ${pl || tagView ? cover(info.coverIds || [], pl ? 'music' : 'tag') : cover(null, VIEW_ICONS[store.ui.view] || 'grid')}
       <div class="vh-text">
         <p class="eyebrow">${pl ? 'Playlist' : tagView ? 'Tag' : 'Koleksi otomatis'}</p>
-        <h1${pl || tagView ? ' translate="no"' : ''}>${escapeHtml(title)}</h1>
+        <h1${pl || tagView ? ' translate="no"' : ''}>${pl || tagView ? serifTitle(title) : escapeHtml(title)}</h1>
         <p class="muted">${countText}${dur ? ` · ±${dur}` : ''}</p>
       </div>
     </div>
     <div class="vh-actions">
       <button type="button" class="btn btn-primary" data-action="play-all" ${info.visible ? '' : 'disabled'}>${icon('play', 'fill')}<span>Putar</span></button>
       <button type="button" class="btn" data-action="shuffle-all" ${info.visible ? '' : 'disabled'}>${icon('shuffle')}<span>Acak</span></button>
+      <button type="button" class="btn vh-key" data-action="mood-knob" title="Kenop suasana — antrean dari seluruh koleksi" aria-label="Kenop suasana">${icon('dial')}</button>
+      <button type="button" class="btn vh-key" data-action="crate" title="Bongkar rak — lagu yang lama tidak diputar" aria-label="Bongkar rak">${icon('crate')}</button>
       <span class="vh-spacer"></span>
       <button type="button" class="btn ghost view-btn" data-action="view-menu" title="Urutan & tampilan" aria-label="Urutan & tampilan: ${escapeHtml(sortLabel)}">${icon('sort')}<span>${escapeHtml(sortLabel)}</span>${icon((DENSITIES.find(([k]) => k === info.density) || DENSITIES[0])[1])}</button>
       <button type="button" class="icon-btn" data-action="playlist-menu" aria-label="Opsi lainnya" title="Opsi lainnya">${icon('more')}</button>

@@ -40,7 +40,7 @@ import { logPlay, addListen, openStatsDialog, initStats, recentPlays, playLog, d
 import { onThisDay } from './wrapped.js';
 import { createLyricsPanel, guessArtistTrack, rememberLyrics } from './lyrics.js';
 import { startTranslator, LANG, setLang, tr } from './i18n.js';
-import { $, healthCheckDialog, local, openSettings, player, sleepTimer, spotifyImportDialog, wrappedDialog } from './app-state.js';
+import { $, crateDialog, healthCheckDialog, local, moodKnobDialog, openSettings, player, sleepKnobDialog, sleepTimer, spotifyImportDialog, wrappedDialog } from './app-state.js';
 import { setArranging, askPosition, bar, canReorder, currentSort, density, metaQueue, offerUndo, openDupesDialog, rememberQueueSource, render, renderDockAll, renderMain, setDensity, visibleEntries, withUndo } from './app-library.js';
 import { openAddSheet, toggleVideo } from './app-input.js';
 import { findAudioVersion, miniPip, playVideoById, toggleMiniPip } from './app-events.js';
@@ -685,8 +685,9 @@ export function openPlayerMenu(anchor) {
   const timed = sleepTimer.active && !endTrack;
   openMenu(anchor, [
     { label: 'Kecepatan', icon: 'gauge', hint: `${player.rate}×`, sub: () => rateItems() },
-    { label: 'Timer tidur', icon: 'moon', hint: timed ? sleepTimer.label().replace('⏾ ', '') : '', sub: () => sleepItems() },
+    { label: 'Timer tidur…', icon: 'moon', hint: timed ? sleepTimer.label().replace('⏾ ', '') : '', action: () => openSleepKnob() },
     { label: 'Berhenti setelah lagu ini', icon: 'pause', checked: endTrack, action: () => sleepTimer.set(endTrack ? 0 : 'track') },
+    { label: 'Kenop suasana…', icon: 'dial', action: () => openMoodKnob() },
     'sep',
     cur && { label: store.getTrim(cur.youtubeId) ? 'Ubah potongan awal/akhir…' : 'Potong awal/akhir lagu…', icon: 'scissors', action: () => bar.editTrim() },
     cur && { label: 'Ganti ke versi audio (lirik pas)…', icon: 'music', action: () => findAudioVersion() },
@@ -705,15 +706,18 @@ export function rateItems() {
     action: () => { player.setRate(r); store.ui.rate = r; store.saveUi(); },
   }));
 }
-export function sleepItems() {
-  const on = sleepTimer.active;
-  return [
-    ...SLEEP_PRESETS.map((m) => ({ label: `${m} menit`, icon: 'moon', action: () => sleepTimer.set(m) })),
-    { label: 'Akhir lagu ini', icon: 'pause', checked: sleepTimer.endOfTrack, action: () => sleepTimer.set('track') },
-    on && 'sep',
-    on && { label: 'Matikan timer', icon: 'x', action: () => sleepTimer.set(0) },
-  ];
+// ---------- v49: kenop timer tidur, kenop suasana, bongkar rak ----------
+export function openSleepKnob() { sleepKnobDialog({ sleepTimer }); }
+/** Putar daftar video sebagai antrean baru, dengan label asal (strip layar Deck & Media Session). */
+export function playVideos(videos, label = '') {
+  if (!videos.length) return;
+  const entries = videos.map((v, index) => ({ key: `v:${v.youtubeId}`, itemId: null, playlistId: null, index, youtubeId: v.youtubeId, addedAt: v.firstAddedAt, video: v }));
+  local.queueSource = null;
+  local.queueLabel = label;
+  player.playList(entries, 0);
 }
+export function openMoodKnob() { moodKnobDialog({ store, play: (videos, mood) => playVideos(videos, `Suasana · ${mood}`) }); }
+export function openCrate() { crateDialog({ store, player, play: (videos) => playVideos(videos, 'Bongkar rak') }); }
 // label hitung mundur di player bawah: render ulang hanya saat teksnya berubah (±1× per menit)
 export let lastSleepLabel = '';
 

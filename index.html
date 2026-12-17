@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="MyTube Vault">
   <link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=48">
+  <link rel="stylesheet" href="css/style.css?v=49">
 </head>
 <body>
   <a class="skip-link" href="#main">Lompat ke konten</a>
@@ -110,6 +110,7 @@
         <button type="button" class="nps-video-btn" data-video-toggle data-action="stage-min" aria-label="Tampilkan video"></button>
       </div>
       <div class="nps-scroll">
+        <div class="np-readout nps-readout" aria-live="off"></div>
         <div class="nps-head">
           <div class="nps-text"><h2 class="nps-title" translate="no"></h2><p class="nps-channel" translate="no"></p></div>
           <button type="button" class="icon-btn" data-action="dock-fav" aria-label="Favorit"></button>
@@ -191,6 +192,7 @@
         <button type="button" class="icon-btn" data-action="player-menu" data-icon="more" aria-label="Opsi player"></button>
       </span>
     </div>
+    <div class="np-readout" id="np-readout" aria-live="off"></div>
     <div class="dock-progress" id="dock-progress" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <span class="dock-cut a"></span><span class="dock-cut b"></span>
       <div class="dock-bar" id="dock-bar"></div>
@@ -198,7 +200,7 @@
       <span class="dock-tip" hidden></span>
     </div>
     <div class="dock-track" data-action="np-open" role="button" tabindex="0" aria-label="Buka layar Sedang diputar">
-      <img id="dock-thumb" class="dock-thumb" alt="">
+      <span class="dock-disc" aria-hidden="true"><img id="dock-thumb" class="dock-thumb" alt=""></span>
       <div class="dock-meta">
         <div id="dock-title" class="dock-title" translate="no"></div>
         <div id="dock-sub" class="dock-sub" translate="no"></div>
@@ -230,6 +232,10 @@
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="icon-btn dock-more" data-action="player-menu" data-icon="more" aria-label="Opsi player" title="Kecepatan, timer tidur, potong lagu, dll."></button>
     </div>
+    <section class="np-lyr" id="np-lyr" aria-label="Lirik" hidden>
+      <header><span class="np-lyr-state" id="np-lyr-state">Lirik</span><button type="button" class="link-btn" data-action="lyrics-toggle">Buka lirik ↑</button></header>
+      <div class="np-lyr-lines" id="np-lyr-lines" translate="no"></div>
+    </section>
     <section class="np-upnext" id="np-upnext" aria-label="Berikutnya"></section>
     <div class="np-extra only-phone">
       <button type="button" class="btn" data-action="play-in-yt" data-icon="external"><span>Putar di aplikasi YouTube</span></button>
@@ -248,6 +254,6 @@
   </nav>
 
   <noscript><p style="padding:24px">MyTube Vault butuh JavaScript.</p></noscript>
-  <script type="module" src="js/main.js?v=48"></script>
+  <script type="module" src="js/main.js?v=49"></script>
 </body>
 </html>

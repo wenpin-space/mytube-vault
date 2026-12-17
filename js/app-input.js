@@ -42,7 +42,7 @@ import { createLyricsPanel, guessArtistTrack, rememberLyrics } from './lyrics.js
 import { startTranslator, LANG, setLang, tr } from './i18n.js';
 import { $, PAGE, local, openSettings, player } from './app-state.js';
 import { addIds, bar, canReorder, density, editIndex, entryByKey, feedback, flashVideos, handleAdd, lastUndo, moveBlock, offerUndo, openOrderMenu, openTagFilterMenu, playFromEntry, playVisible, rememberQueueSource, renderAddPreview, renderAddTarget, renderBottomNav, renderDockAll, renderMain, renderQS, runUndo, schedulePreview, setDensity, setMulti, setArranging } from './app-library.js';
-import { addTarget, addToOther, clickSelect, currentQueueIds, deleteFromLibrary, endSelect, importSpotify, importYtPlaylist, openItemMenu, openPlayerMenu, openPlaylistMenu, openSyncMenu, openViewMenu, openWrapped, playInYouTubeApp, removeEntry, renderMemory, selectedEntries, selectionAction, toggleSelected } from './app-actions.js';
+import { addTarget, addToOther, clickSelect, currentQueueIds, deleteFromLibrary, endSelect, importSpotify, importYtPlaylist, openCrate, openItemMenu, openMoodKnob, openPlayerMenu, openSleepKnob, openPlaylistMenu, openSyncMenu, openViewMenu, openWrapped, playInYouTubeApp, removeEntry, renderMemory, selectedEntries, selectionAction, toggleSelected } from './app-actions.js';
 import { fire, hideResume, lobby, lyricsPanel, nowPanel, openCommandPalette, playVideoById, resumeOffer, resumeSession, toggleMiniPip } from './app-events.js';
 
 // ---------- shortcut keyboard ----------
@@ -297,6 +297,9 @@ export function setupInput() {
         window.scrollTo({ top: 0 });
         break;
       case 'player-menu': openPlayerMenu(el); break;
+      case 'sleep-knob': openSleepKnob(); break;
+      case 'mood-knob': openMoodKnob(); break;
+      case 'crate': openCrate(); break;
       case 'lyrics-toggle': toggleLyrics(); break;
       case 'density': setDensity(el.dataset.d); break;
       case 'lobby': lobby.toggle(); break;

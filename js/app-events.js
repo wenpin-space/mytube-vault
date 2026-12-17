@@ -17,6 +17,7 @@ import { createPlayerBar } from './playerbar.js';
 import { createLobbyHost, once } from './lobby-host.js';
 import { snapshotSession, loadSession, saveSession } from './session.js';
 import { createNowPanel } from './nowpanel.js';
+import { createDeck } from './deck.js';
 import { createMediaSession } from './mediasession.js';
 import { createMiniPip, pipSupported } from './minipip.js';
 import { sendQueueDialog, receiveQueueDialog, inviteUrl } from './together.js';
@@ -42,11 +43,12 @@ import { createLyricsPanel, guessArtistTrack, rememberLyrics } from './lyrics.js
 import { startTranslator, LANG, setLang, tr } from './i18n.js';
 import { $, ambLater, local, openPalette, openSettings, player, sleepTimer } from './app-state.js';
 import { bar, density, openDupesDialog, playFromEntry, rememberQueueSource, render, renderDockAll, setDensity, syncQueueWithSource, visibleEntries } from './app-library.js';
-import { addTarget, autoTagAll, checkHealth, importSpotify, inviteFriends, openWrapped } from './app-actions.js';
+import { addTarget, autoTagAll, checkHealth, importSpotify, inviteFriends, openCrate, openMoodKnob, openSleepKnob, openWrapped } from './app-actions.js';
 import { closeSidebar, lyricsFromLobby, openAddSheet, openNowPlaying, showShortcuts, toggleLyrics, toggleQueue } from './app-input.js';
 
 export let media, miniPip, lyricsPanel, lobby;
 export let nowPanel = null; // panel Sedang diputar (PC lebar), dibuat setelah panel lirik ada
+export let deck = null; // v49: strip layar, cuplikan lirik HP, cincin piringan
 
 
 
@@ -58,6 +60,14 @@ export async function toggleMiniPip() {
   try { const on = await miniPip.toggle(); $('dock-pip').classList.toggle('on', !!on); } catch (e) { toast(`Mini player tidak bisa dibuka: ${e.message}`, 'error'); }
 }
 export let tick = 0;
+/** Nama asal antrean (playlist / koleksi) untuk Media Session & strip layar Deck. */
+export function queueSourceName() {
+  const src = local.queueSource && local.queueSource.view;
+  if (!src) return local.queueLabel || '';
+  if (src.startsWith('pl:')) return (store.getPlaylist(src.slice(3)) || {}).name || '';
+  if (src.startsWith('tag:')) { const t = store.allTags().find((x) => x.key === src.slice(4)); return t ? `#${t.name}` : ''; }
+  return ui.viewTitle(src) || '';
+}
 export let lastListenAt = Date.now();
 
 
@@ -102,6 +112,9 @@ export function openCommandPalette() {
     ...views.map(([v, l, ic]) => ({ group: 'Koleksi', label: l, icon: ic, hint: v === cur ? 'dibuka' : '', run: go(v) })),
     ...store.allTags().map((t) => ({ group: 'Tag', label: `#${t.name}`, hint: `${t.count} lagu`, icon: 'tag', hideEmpty: store.allTags().length > 6, run: go(`tag:${t.key}`) })),
     { group: 'Aksi', label: LANG === 'en' ? 'Bahasa: Indonesia' : 'Language: English', icon: 'translate', keywords: 'bahasa language english indonesia inggris', run: () => setLang(LANG === 'en' ? 'id' : 'en') },
+    { group: 'Aksi', label: 'Kenop suasana', icon: 'dial', keywords: 'suasana mood tenang santai semangat gym mix antrean', hideEmpty: true, run: () => openMoodKnob() },
+    { group: 'Aksi', label: 'Bongkar rak', icon: 'crate', keywords: 'bongkar rak lama terlupa crate digging lagu lama', hideEmpty: true, run: () => openCrate() },
+    { group: 'Aksi', label: 'Timer tidur (kenop)', icon: 'moon', keywords: 'tidur sleep timer kenop', run: () => openSleepKnob() },
     { group: 'Lobby', label: 'Buka Lobby', icon: 'sofa', keywords: 'lobby santai lofi suasana ambient', run: () => lobby.open() },
     { group: 'Lobby', label: 'Suasana kamar (lokasi, cuaca, waktu)', icon: 'cloud', keywords: 'lobby suasana cuaca lokasi pemandangan', hideEmpty: true, run: () => lobby.openScene() },
     { group: 'Lobby', label: 'Fokus (Pomodoro)', icon: 'timer', keywords: 'lobby fokus pomodoro belajar kerja', hideEmpty: true, run: () => lobby.openFocus() },
@@ -374,8 +387,7 @@ export function setupEvents() {
       const cur = player.current;
       const v = cur && store.data.videos[cur.youtubeId];
       if (!v) return null;
-      const src = local.queueSource && local.queueSource.view;
-      const album = src && src.startsWith('pl:') ? (store.getPlaylist(src.slice(3)) || {}).name : src ? ui.viewTitle(src) : '';
+      const album = queueSourceName();
       return { title: titleOf(v) || 'Memuat judul…', artist: (v.channel || '').replace(/\s*-\s*Topic$/, ''), album: album || 'MyTube Vault', art: (q) => thumbUrl(cur.youtubeId, q) };
     },
   });
@@ -407,6 +419,7 @@ export function setupEvents() {
       bar.renderTime();
       if (!$('lyrics-panel').hidden) lyricsPanel.tick(player.time());
       if (nowPanel) nowPanel.tick();
+      if (deck) deck.tick();
     }
     tick++;
     if (tick % 20 === 0 && player.isPlaying) { savePosition(player.current.youtubeId); persistSession(); } // tiap ±10 detik
@@ -458,6 +471,7 @@ export function setupEvents() {
     onFindAudio: (info) => findAudioVersion(info),
   });
   nowPanel = createNowPanel({ store, player, lyrics: lyricsPanel, upcoming: () => player.upcoming() });
+  deck = createDeck({ player, store, lyrics: lyricsPanel, sleepTimer, sourceName: queueSourceName });
   lobby = createLobbyHost({
     store, player, icon, toast, sleepTimer, isPhone,
     openLyrics: lyricsFromLobby,
